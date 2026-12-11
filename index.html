@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-Poster — Live Demo | ManBot</title>
+<meta name="description" content="ManBot Multi-Poster writes one post and sends it to Facebook, Instagram, Threads, TikTok and X — you pick the platforms. Demo simulation: nothing actually posts.">
+<style>
+  :root{--charcoal:#2b2b2e;--charcoal2:#1e1e21;--tile:#0d0d10;--tile2:#16161a;--ink:#f2f2f5;--muted:#a9a9b3;--bg:#2b2b2e;--card:#0d0d10;--line:#3a3a40;--gold:#e8ff47;--purple:#a855f7;--purple2:#7c3aed;--lime:#a3e635;--baby:#7dd3fc;--blue:#7dd3fc;--green:#a3e635;--red:#f472b6}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  a{color:var(--blue);text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{background:linear-gradient(180deg,#1e1e21,#141416);border-bottom:2px solid var(--purple);box-shadow:0 2px 18px rgba(0,0,0,.55)}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+  .brand{font-weight:800;font-size:3rem;line-height:1;letter-spacing:.5px;color:#fff;white-space:nowrap}
+  .brand span{color:var(--baby)}
+  .nav nav{display:flex;align-items:center}
+  .nav a{color:#d7f9ff;margin-left:20px;font-size:.95rem}
+  .hero{background:radial-gradient(ellipse at 20% 0%,rgba(168,85,247,.28),transparent 55%),radial-gradient(ellipse at 85% 100%,rgba(125,211,252,.20),transparent 55%),linear-gradient(160deg,#333336,#232326);border-bottom:3px solid var(--lime);color:#fff;padding:44px 0 40px}
+  .hero-banner{display:flex;gap:32px;align-items:stretch;text-align:left}
+  .hero-copy{flex:1;min-width:0;align-self:center}
+  .hero h1{font-size:3.1rem;line-height:1.05;margin-bottom:10px}
+  .hero p{color:#d5d5dd;max-width:680px}
+  .price-tag{display:inline-block;margin-top:16px;background:rgba(163,230,53,.14);border:1px solid var(--lime);color:var(--lime);padding:6px 16px;border-radius:999px;font-weight:700}
+  .banner-avatar{width:240px;min-height:240px;align-self:stretch;object-fit:contain;border:3px solid rgba(255,255,255,.85);outline:3px solid var(--purple);outline-offset:4px;border-radius:16px;margin-left:auto}
+  .authbox{margin-top:18px;background:rgba(163,230,53,.10);border:2px solid var(--lime);border-radius:14px;padding:14px 16px;color:#fff}
+  .authbox strong{color:var(--lime)}
+  .authbox p{color:#fff;font-size:.95rem}
+  .simlabel{display:inline-block;margin-top:14px;background:var(--baby);color:#0d0d10;font-weight:800;font-size:.8rem;padding:4px 12px;border-radius:999px;letter-spacing:.05em}
+  .demo{padding:40px 0 56px}
+  .panel{background:linear-gradient(165deg,#1a1a1e,#0d0d10 60%);border:1px solid #44444c;border-radius:16px;padding:24px;margin-bottom:20px;box-shadow:0 10px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+  .panel h2{font-size:1.2rem;color:#fff;margin-bottom:6px}
+  .panel .hint{color:var(--muted);font-size:.92rem;margin-bottom:16px}
+  label{display:block;font-weight:700;color:#e8e8ee;font-size:.92rem;margin:14px 0 6px}
+  input[type=text],textarea,select{width:100%;border:1px solid #4a4a52;border-radius:10px;padding:10px 12px;font-size:.95rem;font-family:inherit;outline:none;background:#1e1e21;color:#f2f2f5}
+  input[type=text]:focus,textarea:focus,select:focus{border-color:var(--baby)}
+  .bigbtn{display:block;width:100%;background:linear-gradient(180deg,#c084fc,var(--purple2) 55%,#5b21b6);color:#fff;box-shadow:0 0 18px rgba(168,85,247,.55),inset 0 1px 0 rgba(255,255,255,.35);border:none;border-radius:12px;padding:16px;font-size:1.05rem;font-weight:800;cursor:pointer;text-align:center}
+  .bigbtn:hover{filter:brightness(1.18)}
+  .bigbtn:disabled{background:#3a3a40;cursor:not-allowed;box-shadow:none}
+  .ghostbtn{display:block;width:100%;background:linear-gradient(180deg,#1e1e21,#141416);color:var(--baby);border:2px solid var(--baby);border-radius:12px;padding:12px;font-weight:700;cursor:pointer;margin-top:10px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .counters{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+  .counter{border:1px solid #44444c;border-radius:12px;padding:10px 6px;text-align:center;background:#1e1e21}
+  .counter .n{font-weight:800;color:#fff;font-size:.95rem}
+  .counter .l{color:var(--muted);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .counter.over .n{color:var(--red)}
+  .counter.over{border-color:#f472b6;background:#2b1524}
+  .platpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:8px}
+  .platcard{border:2px solid #44444c;border-radius:14px;padding:14px;cursor:pointer;background:linear-gradient(165deg,#1a1a1e,#101013)}
+  .platcard.on{border-color:var(--baby);background:linear-gradient(165deg,#23233a,#101018);box-shadow:0 0 0 2px var(--lime)}
+  .platcard .pname{font-weight:800;color:#fff;font-size:1.05rem}
+  .platcard .prule{color:var(--muted);font-size:.85rem;margin-top:4px}
+  .platcard input{width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+  .mediapreview{margin-top:12px;display:none}
+  .mediapreview img,.mediapreview video{max-width:100%;max-height:260px;border-radius:12px;border:1px solid #44444c}
+  .medianote{color:var(--muted);font-size:.88rem;margin-top:6px}
+  .previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .preview{border:1px solid #44444c;border-radius:14px;overflow:hidden;background:linear-gradient(165deg,#1a1a1e,#0d0d10)}
+  .preview .phead{padding:10px 14px;font-weight:800;color:#fff;font-size:.9rem}
+  .preview .phead.fb{background:#1877f2}.preview .phead.ig{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}.preview .phead.th{background:#000}.preview .phead.tt{background:#000}.preview .phead.x{background:#000}
+  .preview .pbody{padding:12px 14px;font-size:.92rem;color:#f2f2f5}
+  .preview .pbody img,.preview .pbody video{width:100%;border-radius:10px;margin-top:8px}
+  .preview .pmeta{color:var(--muted);font-size:.8rem;margin-top:8px}
+  .preview .pstatus{font-weight:800;margin-top:8px}
+  .pstatus.posting{color:var(--baby)}.pstatus.posted{color:var(--lime)}.pstatus.failed{color:#f472b6}.pstatus.wait{color:var(--muted)}
+  .logrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid #44444c;border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#1e1e21}
+  .logrow .who{font-weight:800;color:#fff}
+  .logrow .what{color:var(--muted);font-size:.88rem}
+  .tag{font-weight:800;font-size:.72rem;padding:3px 10px;border-radius:999px;letter-spacing:.05em;white-space:nowrap}
+  .tag.green{background:#22301a;color:var(--lime)}.tag.red{background:#2b1524;color:#f472b6}.tag.blue{background:#12233a;color:var(--baby)}.tag.amber{background:#2e2a12;color:var(--gold)}.tag.grey{background:#2a2a2e;color:var(--muted)}
+  .empty{color:var(--muted);text-align:center;padding:26px 10px;border:1px dashed #4a4a52;border-radius:12px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#1e1e21;border:1px solid var(--lime);color:#fff;padding:14px 22px;border-radius:12px;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.3);transition:transform .35s ease;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .pitch{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:0 0 56px}
+  .pitch .panel{margin-bottom:0;border-top:5px solid var(--purple)}
+  .pitch .panel:nth-child(even){border-top-color:var(--lime)}
+  .faq details{border:1px solid #44444c;border-radius:12px;padding:14px 16px;margin-bottom:10px;background:linear-gradient(165deg,#1a1a1e,#0d0d10)}
+  .faq summary{font-weight:800;color:#fff;cursor:pointer}
+  .faq p{color:var(--muted);margin-top:8px;font-size:.95rem}
+  .trustbar{background:linear-gradient(180deg,#1e1e21,#141416);border-top:3px solid var(--lime);padding:20px 16px;text-align:center}
+  .trustbar .tb-title{color:var(--lime);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;margin-bottom:10px}
+  .trustbar ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center}
+  .trustbar li{color:#fff;font-weight:700;font-size:1rem}
+  .trustbar li::before{content:"★ ";color:var(--purple)}
+  .trustbar p{color:#a9a9b3;font-size:.9rem;margin:10px auto 0;max-width:640px}
+  footer{background:#141416;border-top:3px solid var(--purple);color:#a9a9b3;text-align:center;padding:26px 0;font-size:.9rem}
+  @media(max-width:820px){.brand{font-size:1.9rem}.hero-banner{gap:16px}.hero h1{font-size:2.1rem}.banner-avatar{width:110px;min-height:0;height:auto;max-height:190px;align-self:center}.counters{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="https://manbotservices.com">Man<span>Bot</span></a>
+    <nav><a href="https://manbotservices.com#pricing">Pricing</a><a href="https://manbotservices.com#contact">Contact</a></nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap hero-banner">
+    <div class="hero-copy">
+      <h1>Multi-Poster</h1>
+      <p>Write one post, attach one photo or video, pick your platforms — ManBot sends it everywhere at once, so one post works as hard as five.</p>
+      <span class="price-tag">$29/mo · BOGO mix-and-match · in All Access $199/mo</span>
+      <div class="authbox">
+        <p><strong>🔐 Demo needs no login — try it now.</strong> Nothing here asks for a password or connects to your accounts.</p>
+        <p style="margin-top:6px">The real version connects <strong>once per platform</strong> — Facebook, Instagram, Threads, TikTok and X. Approve ManBot one time on each, and it can post for you again and again until you revoke it. You never log in per post.</p>
+      </div>
+      <span class="simlabel">SIMULATION — nothing actually posts</span>
+    </div>
+    <img class="banner-avatar" src="manbot-avatar.webp" alt="ManBot avatar">
+  </div>
+</div>
+
+<div class="wrap demo">
+
+  <div class="panel">
+    <h2>✍️ 1. Compose your post</h2>
+    <p class="hint">Write it once. The counters show how it fits each platform — X is the tightest at 280 characters, so write short and let the longer platforms take the full version.</p>
+    <label for="bizName">Business name</label>
+    <input type="text" id="bizName" value="Sunset Auto Repair">
+    <label for="postText">Your post</label>
+    <textarea id="postText" rows="4" placeholder="e.g. Weekend special at {business}: $25 off any brake job booked this weekend. Call now and mention this post!">Weekend special at {business}: $25 off any brake job booked this weekend. Call now and mention this post! 🇺🇸</textarea>
+    <div class="counters" id="counters"></div>
+    <p class="hint" id="counterNote" style="margin-top:10px" role="status">Fits everywhere — ready to post.</p>
+
+    <label for="mediaInput">📎 2. Attach a photo or video</label>
+    <input type="file" id="mediaInput" accept="image/*,video/*">
+    <div class="mediapreview" id="mediaPreview">
+      <img id="mediaImg" alt="Attached media preview" style="display:none">
+      <video id="mediaVideo" controls playsinline style="display:none"></video>
+      <div class="medianote" id="mediaNote"></div>
+      <button class="ghostbtn" id="removeMediaBtn" type="button">Remove media</button>
+    </div>
+    <p class="hint" style="margin-top:10px">Video notes: TikTok needs a video (a photo alone will not post there). Instagram Reels run up to 90 seconds; X videos up to 2 minutes 20 seconds on a free account. Your file stays on your device in this demo — nothing is uploaded.</p>
+  </div>
+
+  <div class="panel">
+    <h2>📱 3. Pick where it goes</h2>
+    <p class="hint">Tick the platforms you want. Each one shows its rule right on the card, so a post never silently fails.</p>
+    <div class="platpick" id="platPick"></div>
+    <p class="hint" id="pickNote" style="margin-top:14px" role="status">5 platforms selected.</p>
+  </div>
+
+  <div class="panel">
+    <h2>👀 4. How it will look</h2>
+    <p class="hint">Live preview for every platform you picked — text is cut to each platform's limit, exactly as it would appear.</p>
+    <div class="previews" id="previews"></div>
+    <div class="empty" id="noPreview" style="display:none">No platforms picked yet — tick at least one above to see a preview.</div>
+  </div>
+
+  <div class="panel">
+    <h2>🚀 5. Post to selected</h2>
+    <p class="hint">This is a <strong>demo simulation</strong> — nothing actually posts to your accounts. Watch each platform report back, in order, with a time.</p>
+    <button class="bigbtn" id="postBtn">📣 Post to selected platforms</button>
+    <button class="ghostbtn" id="resetBtn">Reset demo</button>
+    <p class="hint" id="status" style="margin:14px 0 0" role="status">Ready.</p>
+    <div class="row" style="margin-top:16px">
+      <div>
+        <div class="counter" style="padding:14px"><div class="n" id="cPosted">0</div><div class="l">Posted</div></div>
+      </div>
+      <div>
+        <div class="counter" style="padding:14px"><div class="n" id="cFailed">0</div><div class="l">Not posted</div></div>
+      </div>
+    </div>
+    <label for="replyInput" style="margin-top:18px">💬 Reply as a follower (try it after posting)</label>
+    <div class="row">
+      <input type="text" id="replyInput" placeholder="e.g. Thanks! or How much?">
+      <button class="ghostbtn" id="replyBtn" style="margin-top:0">Send reply</button>
+    </div>
+    <p class="hint" id="replyStatus" style="margin-top:10px" role="status"></p>
+  </div>
+
+  <div class="panel">
+    <h2>📋 Post log — today, in order</h2>
+    <p class="hint">Every send, newest at the bottom, with the real date and time — nothing hidden, nothing skipped.</p>
+    <div id="logList"><div class="empty">Nothing posted yet. Compose, pick your platforms, and hit “Post to selected platforms”.</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>💾 Save / load drafts</h2>
+    <p class="hint">Save this post as a file on your device and load it back later — your words stay yours, on your device.</p>
+    <div class="row">
+      <button class="ghostbtn" id="saveBtn" style="margin-top:0">💾 Save draft</button>
+      <button class="ghostbtn" id="loadBtn" style="margin-top:0">📂 Load draft</button>
+    </div>
+    <input type="file" id="loadFile" accept=".json,application/json" style="display:none">
+    <p class="hint" id="draftStatus" style="margin-top:10px" role="status"></p>
+  </div>
+
+  <div class="panel faq">
+    <h2>Questions</h2>
+    <p class="hint">Straight answers, before you ask.</p>
+    <details><summary>Does the demo need my logins?</summary><p>No. The demo needs no login at all — it is a simulation, and nothing posts to your accounts. The real version connects once per platform: approve ManBot one time on Facebook, Instagram, Threads, TikTok and X, and it can post for you again and again until you revoke it. You never log in per post.</p></details>
+    <details><summary>Why didn't TikTok post my photo?</summary><p>TikTok is video only — a photo alone will not post there. Attach a video clip and TikTok posts with the rest.</p></details>
+    <details><summary>Why is my X post cut short?</summary><p>X allows 280 characters. Longer text is cut in the preview and in the send, so write the short version first or let the other platforms carry the full post.</p></details>
+    <details><summary>Does Instagram need anything special?</summary><p>Yes — Instagram posting needs a Business or Creator account, not a personal one. Switching is free in the Instagram app.</p></details>
+    <details><summary>What does it cost?</summary><p>$29/mo on its own, part of the buy-2-get-1-free mix-and-match, or included in All Access at $199/mo. Promo codes apply to the Top Tier Bundle and All Access.</p></details>
+  </div>
+
+  <div class="panel" style="text-align:center">
+    <h2>Want one post to work as hard as five?</h2>
+    <p class="hint">$29/mo on its own, part of the buy-2-get-1-free mix-and-match, or included in All Access at $199/mo.</p>
+    <a class="bigbtn" href="mailto:aaron@manbotservices.com?subject=Multi-Poster%20for%20my%20business&amp;body=Hi%20Aaron%2C%0A%0AI%27d%20like%20Multi-Poster%20for%20my%20business%20(%2429%2Fmo).%0A%0ABusiness%20name%3A%20%0APlatforms%20I%20use%3A%20Facebook%2C%20Instagram%2C%20Threads%2C%20TikTok%2C%20X%0A%0AThanks!">Get Multi-Poster — $29/mo</a>
+  </div>
+
+</div>
+
+<div class="wrap pitch">
+  <div class="panel"><h2>✍️ Write once</h2><p class="hint">One post, one photo or video — no more rewriting the same announcement five times for five apps.</p></div>
+  <div class="panel"><h2>📱 Pick your platforms</h2><p class="hint">Tick only the ones you use. Each platform's rules show right on its card, so nothing fails quietly.</p></div>
+  <div class="panel"><h2>🔐 Approve once, post forever</h2><p class="hint">The real version connects once per platform. After that, ManBot posts for you again and again until you revoke it.</p></div>
+</div>
+
+<section class="trustbar" aria-label="ManBot values">
+  <div class="tb-title">Built Different</div>
+  <ul>
+    <li>Private &amp; Secure</li>
+    <li>No Data Harvesting</li>
+    <li>No Data-Center Clouds</li>
+    <li>No Electric-Grid Spikes</li>
+  </ul>
+  <p>ManBot runs lean and local-minded: your customer data stays yours, nothing is harvested or sold, and smart automation does the work without giant data centers straining the grid.</p>
+</section>
+<footer>
+  <div class="wrap">ManBot (Aaron Villa) · <a href="https://manbotservices.com" style="color:#cfe0ff">manbotservices.com</a> · aaron@manbotservices.com</div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var postText=document.getElementById('postText'),
+      bizName=document.getElementById('bizName'),
+      countersEl=document.getElementById('counters'),
+      counterNote=document.getElementById('counterNote'),
+      platPick=document.getElementById('platPick'),
+      pickNote=document.getElementById('pickNote'),
+      previewsEl=document.getElementById('previews'),
+      noPreview=document.getElementById('noPreview'),
+      postBtn=document.getElementById('postBtn'),
+      resetBtn=document.getElementById('resetBtn'),
+      statusEl=document.getElementById('status'),
+      logList=document.getElementById('logList'),
+      toast=document.getElementById('toast'),
+      mediaInput=document.getElementById('mediaInput'),
+      mediaPreview=document.getElementById('mediaPreview'),
+      mediaImg=document.getElementById('mediaImg'),
+      mediaVideo=document.getElementById('mediaVideo'),
+      mediaNote=document.getElementById('mediaNote'),
+      replyInput=document.getElementById('replyInput'),
+      replyBtn=document.getElementById('replyBtn'),
+      replyStatus=document.getElementById('replyStatus');
+
+  var PLATFORMS=[
+    {id:'fb', name:'Facebook', cls:'fb', limit:5000, rule:'Long captions welcome — up to 5,000 characters. Photo or video.'},
+    {id:'ig', name:'Instagram', cls:'ig', limit:2200, rule:'Needs a Business or Creator account. Caption up to 2,200 characters. Reels up to 90 seconds.'},
+    {id:'th', name:'Threads', cls:'th', limit:500, rule:'500 characters max. Photo or video, casual tone works best.'},
+    {id:'tt', name:'TikTok', cls:'tt', limit:2200, rule:'Video only — a photo alone will not post. Caption up to 2,200 characters.'},
+    {id:'x', name:'X', cls:'x', limit:280, rule:'280 characters max — the tightest limit. Videos up to 2 min 20 sec.'}
+  ];
+  var selected={fb:true,ig:true,th:true,tt:true,x:true};
+  var media={type:null,url:null,name:'',duration:0};
+  var mediaUrl=null;
+  var postedCount=0, failedCount=0, posting=false;
+  var timers=[];
+
+  function biz(){return bizName.value.trim()||'Your Business';}
+  function text(){return postText.value.replace(/\{business\}/g,biz());}
+  function later(fn,ms){timers.push(setTimeout(fn,ms));}
+  function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+  function showToast(t){toast.textContent=t;toast.classList.add('show');later(function(){toast.classList.remove('show');},4200);}
+  function setStatus(t){statusEl.textContent=t;}
+  function nowTime(){var d=new Date();var h=d.getHours(),m=d.getMinutes();var ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap;}
+  function todayStr(){var d=new Date();var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return M[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();}
+  function refreshCounts(){
+    document.getElementById('cPosted').textContent=postedCount;
+    document.getElementById('cFailed').textContent=failedCount;
+  }
+  function trunc(s,limit){return s.length>limit?s.slice(0,limit-1)+'…':s;}
+
+  function renderCounters(){
+    var t=text();
+    countersEl.innerHTML='';
+    var over=[];
+    PLATFORMS.forEach(function(p){
+      var d=document.createElement('div');
+      d.className='counter'+(t.length>p.limit?' over':'');
+      d.innerHTML='<div class="n"></div><div class="l"></div>';
+      d.querySelector('.n').textContent=t.length+' / '+p.limit;
+      d.querySelector('.l').textContent=p.name;
+      countersEl.appendChild(d);
+      if(t.length>p.limit)over.push(p.name);
+    });
+    if(!t.trim()){
+      counterNote.textContent='Your post is empty — write something first.';
+    }else if(over.length){
+      counterNote.textContent='⚠ Too long for '+over.join(' and ')+' — it will be cut there. Shorten it, or let the other platforms carry the full post.';
+    }else{
+      counterNote.textContent='Fits everywhere — ready to post.';
+    }
+  }
+
+  function renderPicker(){
+    platPick.innerHTML='';
+    PLATFORMS.forEach(function(p){
+      var card=document.createElement('label');
+      card.className='platcard'+(selected[p.id]?' on':'');
+      card.innerHTML='<span class="pname"><input type="checkbox"'+(selected[p.id]?' checked':'')+'>'+p.name+'</span><div class="prule"></div>';
+      card.querySelector('.prule').textContent=p.rule;
+      card.querySelector('input').addEventListener('change',function(e){
+        selected[p.id]=e.target.checked;
+        renderPicker();renderPreviews();
+      });
+      platPick.appendChild(card);
+    });
+    var n=PLATFORMS.filter(function(p){return selected[p.id];}).length;
+    pickNote.textContent=n===0?'⚠ No platforms picked — tick at least one to post.':n+' platform'+(n===1?'':'s')+' selected.';
+  }
+
+  function renderPreviews(){
+    previewsEl.innerHTML='';
+    var any=false;
+    PLATFORMS.forEach(function(p){
+      if(!selected[p.id])return;
+      any=true;
+      var card=document.createElement('div');
+      card.className='preview';
+      card.id='preview-'+p.id;
+      var head=document.createElement('div');head.className='phead '+p.cls;head.textContent=p.name+' · '+biz();
+      var body=document.createElement('div');body.className='pbody';
+      var txt=document.createElement('div');txt.textContent=trunc(text(),p.limit)||'(empty post)';
+      body.appendChild(txt);
+      if(media.url){
+        var m=media.type==='video'?document.createElement('video'):document.createElement('img');
+        m.src=media.url;if(media.type==='video'){m.controls=true;}
+        body.appendChild(m);
+      }
+      var meta=document.createElement('div');meta.className='pmeta';
+      meta.textContent='Limit '+p.limit+' characters · '+todayStr();
+      body.appendChild(meta);
+      var st=document.createElement('div');st.className='pstatus wait';st.id='status-'+p.id;st.textContent='Not posted yet';
+      body.appendChild(st);
+      card.appendChild(head);card.appendChild(body);
+      previewsEl.appendChild(card);
+    });
+    noPreview.style.display=any?'none':'block';
+  }
+
+  function setPlatStatus(id,text,cls){
+    var el=document.getElementById('status-'+id);
+    if(el){el.textContent=text;el.className='pstatus '+cls;}
+  }
+
+  function logEntry(platform,result,detail){
+    var empty=logList.querySelector('.empty');
+    if(empty)empty.remove();
+    var row=document.createElement('div');row.className='logrow';
+    row.innerHTML='<div><div class="who"></div><div class="what"></div></div><span class="tag"></span>';
+    row.querySelector('.who').textContent=platform;
+    row.querySelector('.what').textContent=todayStr()+' · '+nowTime()+' — '+detail;
+    var tag=row.querySelector('.tag');
+    tag.textContent=result;
+    tag.className='tag '+(result==='POSTED ✓'?'green':result==='NOT POSTED'?'red':'blue');
+    logList.appendChild(row);
+  }
+
+  function validatePlatform(p){
+    if(p.id==='tt'&&media.type!=='video'){
+      return media.type==='photo'?'TikTok needs a video — a photo alone will not post there.':'TikTok needs a video — attach a clip to post there.';
+    }
+    if(p.id==='ig'&&media.type==='video'&&media.duration>90){
+      return 'Instagram Reels run up to 90 seconds — this clip is '+Math.round(media.duration)+'s.';
+    }
+    if(p.id==='x'&&media.type==='video'&&media.duration>140){
+      return 'X videos run up to 2 min 20 sec on a free account — this clip is '+Math.round(media.duration)+'s.';
+    }
+    return null;
+  }
+
+  postBtn.addEventListener('click',function(){
+    if(posting)return;
+    var chosen=PLATFORMS.filter(function(p){return selected[p.id];});
+    if(!chosen.length){setStatus('⚠ No platforms picked — tick at least one above, then post.');return;}
+    if(!text().trim()){setStatus('⚠ Your post is empty — write something first, then post.');return;}
+    posting=true;postBtn.disabled=true;
+    setStatus('Posting to '+chosen.length+' platform'+(chosen.length===1?'':'s')+' — watch each one report back (demo simulation).');
+    var i=0;
+    (function next(){
+      if(i>=chosen.length){
+        posting=false;postBtn.disabled=false;
+        setStatus('Done: '+postedCount+' posted · '+failedCount+' not posted. '+(failedCount?'Fix the flagged platform and post again — the good ones already went out.':'Every selected platform got your post.'));
+        showToast('📣 Posted to '+postedCount+' platform'+(postedCount===1?'':'s')+' for '+biz()+'!');
+        return;
+      }
+      var p=chosen[i++];
+      setPlatStatus(p.id,'Posting…','posting');
+      later(function(){
+        var problem=validatePlatform(p);
+        if(problem){
+          setPlatStatus(p.id,'Not posted — '+problem,'failed');
+          failedCount++;refreshCounts();
+          logEntry(p.name,'NOT POSTED',problem);
+          setStatus('⚠ '+p.name+': '+problem);
+        }else{
+          setPlatStatus(p.id,'Posted ✓ · '+nowTime(),'posted');
+          postedCount++;refreshCounts();
+          logEntry(p.name,'POSTED ✓','Posted at '+nowTime()+(text().length>p.limit?' (cut to '+p.limit+' characters)':''));
+          if(text().length>p.limit){
+            setStatus(p.name+' posted, cut to '+p.limit+' characters — the short version went out there.');
+          }
+        }
+        next();
+      },1100);
+    })();
+  });
+
+  resetBtn.addEventListener('click',function(){
+    clearTimers();posting=false;postBtn.disabled=false;
+    postedCount=0;failedCount=0;refreshCounts();
+    logList.innerHTML='<div class="empty">Nothing posted yet. Compose, pick your platforms, and hit “Post to selected platforms”.</div>';
+    setStatus('Ready.');
+    renderPreviews();
+    showToast('Demo reset — ready for a fresh post.');
+  });
+
+  mediaInput.addEventListener('change',function(){
+    var f=mediaInput.files&&mediaInput.files[0];
+    if(!f)return;
+    if(mediaUrl){URL.revokeObjectURL(mediaUrl);}
+    mediaUrl=URL.createObjectURL(f);
+    media.url=mediaUrl;media.name=f.name;
+    media.type=f.type.indexOf('video')===0?'video':'photo';
+    media.duration=0;
+    mediaPreview.style.display='block';
+    if(media.type==='video'){
+      mediaImg.style.display='none';mediaVideo.style.display='block';mediaVideo.src=mediaUrl;
+      mediaVideo.onloadedmetadata=function(){media.duration=mediaVideo.duration||0;updateMediaNote();renderPreviews();};
+      mediaNote.textContent='Video attached: '+f.name;
+    }else{
+      mediaVideo.style.display='none';mediaImg.style.display='block';mediaImg.src=mediaUrl;
+      mediaNote.textContent='Photo attached: '+f.name+' — note: TikTok needs a video, so it will skip a photo-only post.';
+    }
+    updateMediaNote();renderPreviews();
+    setStatus('Media attached: '+f.name+' — previews updated.');
+  });
+  function updateMediaNote(){
+    if(media.type==='video'){
+      var d=media.duration?(' · '+Math.round(media.duration)+' seconds'):'';
+      mediaNote.textContent='Video attached: '+media.name+d+' — TikTok ✓ · Instagram Reels up to 90s · X up to 2m 20s.';
+    }
+  }
+  document.getElementById('removeMediaBtn').addEventListener('click',function(){
+    if(mediaUrl){URL.revokeObjectURL(mediaUrl);}
+    mediaUrl=null;media={type:null,url:null,name:'',duration:0};
+    mediaInput.value='';mediaPreview.style.display='none';
+    renderPreviews();setStatus('Media removed.');
+  });
+
+  // Courtesy replies: a follower comment always gets a warm answer, never silence.
+  var courtesy=[
+    {re:/\b(thank|thanks|thx|appreciate)\b/i,msg:function(){return 'You\'re welcome! Happy to help — that\'s what '+biz()+' is here for. 🇺🇸';}},
+    {re:/\b(sorry|apolog)/i,msg:function(){return 'No worries at all — no apology needed. We\'ve got you covered.';}},
+    {re:/^(hi|hello|hey|howdy)\b/i,msg:function(){return 'Hello! Great to hear from you — '+biz()+' here. What can we do for you?';}},
+    {re:/\b(bye|goodbye|see you|talk soon)\b/i,msg:function(){return 'Take care, and thanks again for choosing '+biz()+'!';}},
+    {re:/\b(great|awesome|perfect|amazing|love it)\b/i,msg:function(){return 'Glad to hear it! We aim to please at '+biz()+'.';}},
+    {re:/^(yes|yeah|yep|sure)\b/i,msg:function(){return 'Great — consider it locked in. We\'ll confirm shortly!';}},
+    {re:/^(no|nope|not now|maybe later)\b/i,msg:function(){return 'No problem at all — the door\'s always open at '+biz()+' whenever you\'re ready.';}}
+  ];
+  replyBtn.addEventListener('click',function(){
+    var t=replyInput.value.trim();
+    if(!t){replyStatus.textContent='⚠ Write a follower reply first — try “Thanks!” or “How much?”';return;}
+    replyInput.value='';
+    if(/\b(how much|price|cost|quote|estimate)\b/i.test(t)){
+      replyStatus.textContent='💬 “How much?” answered with an invitation to call — that comment just became a lead.';
+      showToast('💬 Price question answered — one more call coming to '+biz()+'.');
+      return;
+    }
+    for(var i=0;i<courtesy.length;i++){
+      if(courtesy[i].re.test(t)){
+        replyStatus.textContent='💬 ManBot replied: “'+courtesy[i].msg()+'”';
+        return;
+      }
+    }
+    replyStatus.textContent='💬 Got it — ManBot acknowledged the comment and flagged it for a real person to follow up.';
+    showToast('🔔 Follower comment flagged for the owner.');
+  });
+  replyInput.addEventListener('keydown',function(e){if(e.key==='Enter')replyBtn.click();});
+
+  // Save / load drafts as a file on the device.
+  document.getElementById('saveBtn').addEventListener('click',function(){
+    var draft={business:biz(),text:postText.value,platforms:Object.keys(selected).filter(function(k){return selected[k];}),saved:todayStr()+' '+nowTime()};
+    var blob=new Blob([JSON.stringify(draft,null,2)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='manbot-multi-poster-draft.json';document.body.appendChild(a);a.click();a.remove();
+    document.getElementById('draftStatus').textContent='💾 Draft saved as manbot-multi-poster-draft.json — load it back anytime.';
+  });
+  document.getElementById('loadBtn').addEventListener('click',function(){document.getElementById('loadFile').click();});
+  document.getElementById('loadFile').addEventListener('change',function(e){
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var d=JSON.parse(r.result);
+        if(d.business)bizName.value=d.business;
+        if(typeof d.text==='string')postText.value=d.text;
+        if(Array.isArray(d.platforms)){
+          PLATFORMS.forEach(function(p){selected[p.id]=d.platforms.indexOf(p.id)>=0;});
+        }
+        renderCounters();renderPicker();renderPreviews();
+        document.getElementById('draftStatus').textContent='📂 Draft loaded — saved '+ (d.saved||'earlier') +'.';
+      }catch(err){
+        document.getElementById('draftStatus').textContent='⚠ That file is not a Multi-Poster draft — pick the .json file you saved from this demo.';
+      }
+    };
+    r.readAsText(f);e.target.value='';
+  });
+
+  postText.addEventListener('input',function(){renderCounters();renderPreviews();});
+  bizName.addEventListener('input',function(){renderCounters();renderPreviews();});
+  renderCounters();renderPicker();renderPreviews();refreshCounts();
+})();
+</script>
+</body>
+</html>
