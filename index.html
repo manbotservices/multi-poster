@@ -134,7 +134,7 @@
     <h2>🧩 Creator workflows — every app pairs up</h2>
     <div class="wf-row"><span class="wf-label">⚡ Quick flow</span><a class="wf-step" href="https://manbotservices.github.io/content-finder/">1 · Content Finder</a><span class="wf-arrow">→</span><a class="wf-step" href="https://manbotservices.github.io/meme-maker/">2 · GIF &amp; Meme Maker</a><span class="wf-arrow">→</span><a class="wf-step current" aria-current="step" href="https://manbotservices.github.io/multi-poster/">3 · Multi-Poster</a></div>
     <div class="wf-row serious"><span class="wf-label">🎬 Serious flow</span><a class="wf-step" href="https://manbotservices.github.io/music-studio/">1 · Music Studio</a><span class="wf-arrow">→</span><a class="wf-step" href="https://manbotservices.github.io/video-creator/">2 · Video Creator</a><span class="wf-arrow">→</span><a class="wf-step current" aria-current="step" href="https://manbotservices.github.io/multi-poster/">3 · Multi-Poster</a></div>
-    <p class="wf-note">You are on the <strong>final step of both flows</strong>. Attach the meme, GIF, or video file you downloaded from the previous app. <strong>Demo simulation — nothing actually posts.</strong></p>
+    <p class="wf-note">You are on the <strong>final step of both flows</strong>. Attach a meme, GIF, or video file from your device to preview the post. Demo downloads are locked — they unlock with Creator Bundle $49.99/mo. <strong>Demo simulation — nothing actually posts.</strong></p>
   </div>
 
   
@@ -153,7 +153,7 @@
     <input type="file" id="mediaInput" accept="image/*,video/*">
     <div class="mediapreview" id="mediaPreview">
       <img id="mediaImg" alt="Attached media preview" style="display:none">
-      <video id="mediaVideo" controls playsinline style="display:none"></video>
+      <video id="mediaVideo" controls controlsList="nodownload" disablePictureInPicture playsinline style="display:none"></video>
       <div class="medianote" id="mediaNote"></div>
       <button class="ghostbtn" id="removeMediaBtn" type="button">Remove media</button>
     </div>
@@ -204,9 +204,9 @@
 
   <div class="panel">
     <h2>💾 Save / load drafts</h2>
-    <p class="hint">Save this post as a file on your device and load it back later — your words stay yours, on your device.</p>
+    <p class="hint">Draft files are locked in this demo — downloads unlock with Creator Bundle $49.99/mo. Loading a draft you already have still works; your words stay on your device.</p>
     <div class="row">
-      <button class="ghostbtn" id="saveBtn" style="margin-top:0">💾 Save draft</button>
+      <a class="ghostbtn" id="saveBtn" href="https://square.link/u/InOCPr8Q" target="_blank" rel="noopener" style="margin-top:0;text-decoration:none;text-align:center">🔒 Save draft — unlock $49.99/mo</a>
       <button class="ghostbtn" id="loadBtn" style="margin-top:0">📂 Load draft</button>
     </div>
     <input type="file" id="loadFile" accept=".json,application/json" style="display:none">
@@ -513,13 +513,7 @@
   replyInput.addEventListener('keydown',function(e){if(e.key==='Enter')replyBtn.click();});
 
   // Save / load drafts as a file on the device.
-  document.getElementById('saveBtn').addEventListener('click',function(){
-    var draft={business:biz(),text:postText.value,platforms:Object.keys(selected).filter(function(k){return selected[k];}),saved:todayStr()+' '+nowTime()};
-    var blob=new Blob([JSON.stringify(draft,null,2)],{type:'application/json'});
-    var a=document.createElement('a');a.href=URL.createObjectURL(blob);
-    a.download='manbot-multi-poster-draft.json';document.body.appendChild(a);a.click();a.remove();
-    document.getElementById('draftStatus').textContent='💾 Draft saved as manbot-multi-poster-draft.json — load it back anytime.';
-  });
+  /* DEMO LOCK: draft download disabled; load still works. */
   document.getElementById('loadBtn').addEventListener('click',function(){document.getElementById('loadFile').click();});
   document.getElementById('loadFile').addEventListener('change',function(e){
     var f=e.target.files&&e.target.files[0];if(!f)return;
@@ -555,11 +549,14 @@
     if(caption&&post){
       post.value=caption;
       post.dispatchEvent(new Event("input",{bubbles:true}));
-      note.textContent="✍️ Caption carried over from the previous workflow step"+(topic?" ("+topic+")":"")+". Attach your downloaded meme, GIF, or video above, pick platforms, and run the demo simulation — nothing actually posts.";
+      note.textContent="✍️ Caption carried over from the previous workflow step"+(topic?" ("+topic+")":"")+". Attach a meme, GIF, or video from your device above, pick platforms, and run the demo simulation — nothing actually posts. Downloads unlock with Creator Bundle $49.99/mo.";
       note.style.display="block";
     }
   }catch(e){}
 })();
+</script>
+<script>
+['mediaImg','mediaVideo'].forEach(function(id){var el=document.getElementById(id);if(el){el.addEventListener('contextmenu',function(e){e.preventDefault();});el.style.webkitTouchCallout='none';el.draggable=false;try{el.controlsList&&el.controlsList.add('nodownload');}catch(e){}}});
 </script>
 </body>
 </html>
